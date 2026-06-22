@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金沢旅行ガイド｜近江町市場・グルメ・観光まとめ</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root {
+    --accent: #b3303f;
+    --accent-light: #f6e2e2;
+    --bg: #faf7f2;
+    --card-bg: #ffffff;
+    --text: #2b2b2b;
+    --sub: #6b6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Yu Gothic", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  header {
+    background: linear-gradient(135deg, var(--accent), #7a1f2b);
+    color: #fff;
+    padding: 48px 20px 40px;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: 2.1rem;
+    letter-spacing: 0.05em;
+  }
+  header p {
+    margin: 0;
+    font-size: 1rem;
+    opacity: 0.9;
+  }
+  nav {
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  nav a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 8px 14px;
+    border-radius: 20px;
+    transition: background 0.2s;
+  }
+  nav a:hover { background: var(--accent-light); }
+
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 10px 20px 60px;
+  }
+  section {
+    margin-top: 56px;
+  }
+  section > h2 {
+    font-size: 1.5rem;
+    border-left: 6px solid var(--accent);
+    padding-left: 12px;
+    margin-bottom: 6px;
+  }
+  section > p.lead {
+    color: var(--sub);
+    margin-top: 0;
+    margin-bottom: 24px;
+  }
+  h3.subhead {
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin: 28px 0 14px;
+    border-bottom: 2px dashed var(--accent-light);
+    padding-bottom: 6px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+  }
+  .card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+  }
+  .card .map-embed {
+    width: 100%;
+    height: 160px;
+    border: 0;
+    display: block;
+  }
+  .card-body {
+    padding: 16px 18px 18px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-body h4 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    background: var(--accent-light);
+    color: var(--accent);
+    padding: 2px 9px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-weight: bold;
+  }
+  .card-body p {
+    margin: 0 0 6px;
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+  .price {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--sub);
+  }
+  .tabelog-link {
+    margin-top: auto;
+    padding-top: 10px;
+  }
+  .tabelog-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #fff;
+    background: #cc1a1a;
+    padding: 5px 12px;
+    border-radius: 16px;
+    text-decoration: none;
+  }
+  .tabelog-link a:hover { background: #a31414; }
+  .spot-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+  }
+  .spot-card .media {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .spot-card .media img,
+  .spot-card .media iframe {
+    width: 100%;
+    height: 220px;
+    border: 0;
+    object-fit: cover;
+    display: block;
+  }
+  @media (max-width: 600px) {
+    .spot-card .media { grid-template-columns: 1fr; }
+    .spot-card .media img, .spot-card .media iframe { height: 200px; }
+  }
+  .spot-card .card-body { padding: 18px 20px; }
+  .spot-card h4 { font-size: 1.2rem; margin: 0 0 8px; }
+
+  .course-box {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 22px 26px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+  }
+  .course-day {
+    margin-bottom: 18px;
+  }
+  .course-day h4 {
+    color: var(--accent);
+    margin: 0 0 8px;
+  }
+  .course-day ol {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .course-day li { margin-bottom: 4px; }
+
+  .sources {
+    font-size: 0.82rem;
+    color: var(--sub);
+  }
+  .sources ul { padding-left: 18px; }
+  .sources a { color: var(--accent); }
+
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--sub);
+    font-size: 0.8rem;
+  }
+  .note {
+    background: #fff8e6;
+    border: 1px solid #f0deab;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    color: #6b5800;
+    margin-top: 20px;
+  }
+
+  #overview-map {
+    width: 100%;
+    height: 600px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+    z-index: 1;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 14px 0 0;
+    font-size: 0.88rem;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+  }
+  .leaflet-popup-content { font-size: 0.88rem; line-height: 1.5; }
+  .leaflet-popup-content b { color: var(--accent); }
+  .pin-label {
+    background: #fff;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    white-space: nowrap;
+    transform: translate(-50%, 4px);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍣 金沢旅行ガイド</h1>
+  <p>近江町市場・金沢駅周辺グルメ ＆ 観光名所まとめ</p>
+</header>
+
+<nav>
+  <a href="#map">全体マップ</a>
+  <a href="#gourmet">グルメ</a>
+  <a href="#sushi">回転寿司</a>
+  <a href="#sight">観光名所</a>
+  <a href="#course">モデルコース</a>
+  <a href="#sources">参考リンク</a>
+</nav>
+
+<main>
+
+  <section id="map">
+    <h2>🗺️ 全体マップ</h2>
+    <p class="lead">ピンをタップすると詳細がポップアップ表示されます。ドラッグ・ズームで近江町市場周辺の店舗配置や、駅・観光名所までの距離感も確認できます。</p>
+    <div id="overview-map"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:#e8821a"></i>市場グルメ</span>
+      <span><i class="dot" style="background:#b3303f"></i>回転寿司</span>
+      <span><i class="dot" style="background:#2f8f4e"></i>観光名所</span>
+    </div>
+    <div class="note">📍 「金沢まいもん寿司 本店」は近江町市場・駅から約1.5km離れた郊外エリアのため、バスまたはタクシー利用がおすすめです。</div>
+  </section>
+
+  <section id="gourmet">
+    <h2>近江町市場周辺のおすすめグルメ</h2>
+    <p class="lead">金沢駅（兼六園口）から徒歩12〜15分、または路線バスで約5分「武蔵ヶ辻」下車。約170店が並ぶ「金沢市民の台所」。</p>
+
+    <h3 class="subhead">海鮮丼</h3>
+    <div class="grid">
+      <div class="card">
+        <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=いきいき亭+近江町市場&output=embed"></iframe>
+        <div class="card-body">
+          <span class="tag">朝7時OPEN</span>
+          <h4>いきいき亭</h4>
+          <p>市場内で最も早い時間から営業。新鮮さに自信あり。</p>
+          <p class="price">名物「いきいき亭丼ワールド」：地中海マグロなど15種盛り ¥3,300</p>
+          <div class="tabelog-link"><a href="https://tabelog.com/en/ishikawa/A1701/A170101/17001392/" target="_blank">食べログで見る ↗</a></div>
+        </div>
+      </div>
+      <div class="card">
+        <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=近江町海鮮丼家+ひら井+いちば館店&output=embed"></iframe>
+        <div class="card-body">
+          <span class="tag">行列必至</span>
+          <h4>近江町海鮮丼家 ひら井 いちば館店</h4>
+          <p>一番人気は14種盛りの「近江町海鮮丼」。マグロ・ブリ・サーモン・イクラなど。</p>
+          <p class="price">近江町海鮮丼 ¥2,700</p>
+          <div class="tabelog-link"><a href="https://tabelog.com/en/ishikawa/A1701/A170101/17005471/" target="_blank">食べログで見る ↗</a></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="subhead">食べ歩き・軽食</h3>
+    <div class="grid">
+      <div class="card">
+        <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=近江町コロッケ&output=embed"></iframe>
+        <div class="card-body">
+          <span class="tag">常に行列</span>
+          <h4>近江町コロッケ</h4>
+          <p>能登コロッケ、のどぐろコロッケ、カニクリームコロッケが人気。</p>
+          <p class="price">¥250〜480</p>
+          <div class="tabelog-link"><a href="https://tabelog.com/en/ishikawa/A1701/A170101/17003147/" target="_blank">食べログで見る ↗</a></div>
+        </div>
+      </div>
+      <div class="card">
+        <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=いっぷく横丁+近江町市場&output=embed"></iframe>
+        <div class="card-body">
+          <span class="tag">朝9時OPEN</span>
+          <h4>いっぷく横丁（フードコート）</h4>
+          <p>金沢おでん「いっぷくや」、浜焼き・市場めし「七福丸」、地酒「北陸の酒蔵六角」が集結。一軒で色々試せる。</p>
+          <div class="tabelog-link"><a href="https://tabelog.com/en/ishikawa/A1701/A170101/17011341/" target="_blank">食べログで見る ↗</a></div>
+        </div>
+      </div>
+      <div class="card">
+        <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=すゞめ+近江町市場店&output=embed"></iframe>
+        <div class="card-body">
+          <span class="tag">出来立て</span>
+          <h4>すゞめ 近江町市場店</h4>
+          <p>「すゞめのまる焼」が出来立てで食べられる。一番人気は「塩豆あずき」。</p>
+          <p class="price">¥200〜</p>
+          <div class="tabelog-link"><a href="https://tabelog.com/en/ishikawa/A1701/A170101/17010602/" target="_blank">食べログで見る ↗</a></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="subhead">ご当地グルメ</h3>
+    <div class="grid">
+      <div class="card">
+        <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=カレーのチャンピオン+近江町店&output=embed"></iframe>
+        <div class="card-body">
+          <span class="tag">創業60年以上</span>
+          <h4>カレーのチャンピオン 近江町店</h4>
+          <p>"金沢カレー"の元祖。濃厚カレーソース＋付け合わせキャベツが特徴。</p>
+          <div class="tabelog-link"><a href="https://tabelog.com/en/ishikawa/A1701/A170101/17006533/" target="_blank">食べログで見る ↗</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="note">※ 市場内は歩き食べ禁止の店が多いため、各店併設の飲食スペースを利用するのがマナーです。</div>
+  </section>
+
+  <section id="sushi">
+    <h2>回転寿司特集</h2>
+    <p class="lead">金沢は人口当たりの回転寿司店数が日本一とも言われるレベルの高さ。バス移動も含めて選べる人気店をまとめました。</p>
+
+    <h3 class="subhead">近江町市場エリア（徒歩圏）</h3>
+    <div class="grid">
+      <div class="card">
+        <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=近江町市場寿し+本店&output=embed"></iframe>
+        <div class="card-body">
+          <span class="tag">朝8時OPEN</span>
+          <h4>近江町市場寿し 本店</h4>
+          <p>市場内で新鮮な海鮮をその場で握ってくれる。観光客にも地元客にも人気。</p>
+          <p class="price">のど黒入り贅沢握り（12貫）約¥3,000</p>
+          <div class="tabelog-link"><a href="https://tabelog.com/en/ishikawa/A1701/A170101/17000005/" target="_blank">食べログで見る ↗</a></div>
+        </div>
+      </div>
+      <div class="card">
+        <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=大倉+寿司+金沢+エムザ&output=embed"></iframe>
+        <div class="card-body">
+          <span class="tag">老舗50年以上</span>
+          <h4>大倉</h4>
+          <p>エムザ口すぐ。平日限定ランチは10食限定¥900〜。ウニ・イクラ・大トロ入り10貫は¥3,900。</p>
+          <div class="tabelog-link"><a href="https://tabelog.com/en/ishikawa/A1701/A170101/17000822/" target="_blank">食べログで見る ↗</a></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="subhead">金沢駅周辺（徒歩圏）</h3>
+    <div class="grid">
+      <div class="card">
+        <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=もりもり寿し+金沢駅前店&output=embed"></iframe>
+        <div class="card-body">
+          <span class="tag">東口徒歩1分</span>
+          <h4>もりもり寿し 金沢駅前店</h4>
+          <p>金沢回転寿司の元祖・行列店。名物「北陸五点盛り」（がす海老・梅貝・ほたるいか黒造り・のど黒・白海老）。</p>
+          <p class="price">板前おまかせ握りセット 約¥2,100</p>
+          <div class="tabelog-link"><a href="https://tabelog.com/en/ishikawa/A1701/A170101/17000420/" target="_blank">食べログで見る ↗</a></div>
+        </div>
+      </div>
+      <div class="card">
+        <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=すし食いねぇ！金沢駅前店&output=embed"></iframe>
+        <div class="card-body">
+          <span class="tag">西口徒歩3分・新店</span>
+          <h4>すし食いねぇ！ 金沢駅前店</h4>
+          <p>2024年9月OPEN。クロスゲート金沢2F。コスパの良さが支持されている。</p>
+          <p class="price">得もりランチ 約¥1,300／極みランチ 約¥4,000</p>
+          <div class="tabelog-link"><a href="https://tabelog.com/en/ishikawa/A1701/A170101/17014774/" target="_blank">食べログで見る ↗</a></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="subhead">金沢御三家＆地元人気店（バス移動）</h3>
+    <div class="grid">
+      <div class="card">
+        <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=金沢まいもん寿司+本店+駅西新町&output=embed"></iframe>
+        <div class="card-body">
+          <span class="tag">地元評価No.1</span>
+          <h4>金沢まいもん寿司 本店</h4>
+          <p>金沢港・七尾湾から1日3〜4回直送される鮮魚が自慢。駅西新町（駅から約1.5km）にあり、地元客比率が高く活気がある。バスかタクシー利用が便利。</p>
+          <div class="tabelog-link"><a href="https://tabelog.com/en/ishikawa/A1701/A170101/17000162/" target="_blank">食べログで見る ↗</a></div>
+        </div>
+      </div>
+      <div class="card">
+        <iframe class="map-embed" loading="lazy" src="https://www.google.com/maps?q=廻る富山湾+すし玉+金沢駅店&output=embed"></iframe>
+        <div class="card-body">
+          <span class="tag">三県の港から直送・駅直結</span>
+          <h4>廻る富山湾 すし玉 金沢駅店</h4>
+          <p>金沢百番街内、駅から直接アクセス可。富山湾・氷見港・金沢港・能登半島から直仕入れ。鮮度の良さが強み。</p>
+          <div class="tabelog-link"><a href="https://tabelog.com/en/ishikawa/A1701/A170101/17001242/" target="_blank">食べログで見る ↗</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="note">💡 御三家＝「金沢まいもん寿司」「もりもり寿し」「すし食いねぇ！」。時間が限られるなら駅近店舗で十分実力を体感できます。</div>
+  </section>
+
+  <section id="sight">
+    <h2>観光名所</h2>
+    <p class="lead">近江町市場を起点に徒歩〜バスで巡れる定番スポット。</p>
+
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));">
+
+      <div class="spot-card">
+        <div class="media">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/3/33/Omicho-ichiba_%E8%BF%91%E6%B1%9F%E7%94%BA%E5%B8%82%E5%A0%B4_A091185.JPG" alt="近江町市場">
+          <iframe loading="lazy" src="https://www.google.com/maps?q=近江町市場&output=embed"></iframe>
+        </div>
+        <div class="card-body">
+          <h4>近江町市場</h4>
+          <p>約300年の歴史を持つ「金沢市民の台所」。約170店舗が軒を連ね、食べ歩き・観光の起点になる。</p>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="media">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/f/fc/Kenrokuen10-r.jpg" alt="兼六園">
+          <iframe loading="lazy" src="https://www.google.com/maps?q=兼六園&output=embed"></iframe>
+        </div>
+        <div class="card-body">
+          <h4>兼六園</h4>
+          <p>日本三名園のひとつ。加賀藩主が築いた回遊式大名庭園で、四季折々の景観が楽しめる。近江町市場から徒歩15〜20分。</p>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="media">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Kanazawa-M-5932.jpg" alt="金沢城公園">
+          <iframe loading="lazy" src="https://www.google.com/maps?q=金沢城公園&output=embed"></iframe>
+        </div>
+        <div class="card-body">
+          <h4>金沢城公園</h4>
+          <p>石川門や復元された五十間長屋が見どころ。兼六園に隣接しセットで巡れる。</p>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="media">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/2/25/Higashiyamahigashi_2015.JPG" alt="ひがし茶屋街">
+          <iframe loading="lazy" src="https://www.google.com/maps?q=ひがし茶屋街&output=embed"></iframe>
+        </div>
+        <div class="card-body">
+          <h4>ひがし茶屋街</h4>
+          <p>金箔ソフトクリームや茶屋建築の街並みが人気の重伝建地区。近江町市場から徒歩20分前後。</p>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="media">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/f/fe/Kanazawa-STA_Kenrokuen-entrance.jpg" alt="金沢駅 鼓門">
+          <iframe loading="lazy" src="https://www.google.com/maps?q=金沢駅+鼓門&output=embed"></iframe>
+        </div>
+        <div class="card-body">
+          <h4>金沢駅 鼓門・もてなしドーム</h4>
+          <p>駅自体が有名なフォトスポット。旅の最初と最後に立ち寄りたい。</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="course">
+    <h2>1泊2日 モデルコース例</h2>
+    <div class="course-box">
+      <div class="course-day">
+        <h4>Day 1</h4>
+        <ol>
+          <li>金沢駅 到着、鼓門・もてなしドームで撮影</li>
+          <li>近江町市場でランチ（海鮮丼 or 食べ歩き）</li>
+          <li>金沢城公園 → 兼六園を散策</li>
+          <li>夜：もりもり寿し or 金沢まいもん寿司で寿司ディナー</li>
+        </ol>
+      </div>
+      <div class="course-day">
+        <h4>Day 2</h4>
+        <ol>
+          <li>ひがし茶屋街を散策・金箔ソフトを堪能</li>
+          <li>片町・21世紀美術館方面へ</li>
+          <li>近江町市場でお土産購入</li>
+          <li>金沢駅から帰路</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="sources">
+    <h2>参考リンク</h2>
+    <div class="sources">
+      <ul>
+        <li><a href="https://www.hot-ishikawa.jp/blog/detail_294.html" target="_blank">2026年最新！近江町市場で食べ歩きおすすめ10店【マップ付き】｜ほっと石川旅ねっと</a></li>
+        <li><a href="https://tabelog.com/ishikawa/S7/S139482/COND-0-0-0-0-0-0-0/" target="_blank">近江町市場周辺でおすすめのグルメ情報｜食べログ</a></li>
+        <li><a href="https://ohmicho-ichiba.com/" target="_blank">近江町市場 公式サイト</a></li>
+        <li><a href="https://www.kanazawa-kankoukyoukai.or.jp/spot/detail_10030.html" target="_blank">近江町市場｜観光・体験｜金沢旅物語</a></li>
+        <li><a href="https://www.kanazawa-kankoukyoukai.or.jp/omicho" target="_blank">本当に"ウマい"近江町巡り！｜金沢旅物語</a></li>
+        <li><a href="https://ontrip.jal.co.jp/shinshu-hokuriku/17635440" target="_blank">【最新】近江町市場おすすめ食べ歩きマップ｜OnTrip JAL</a></li>
+        <li><a href="https://www.hot-ishikawa.jp/blog/detail_443.html" target="_blank">金沢駅周辺の絶対行くべき人気定番観光スポット8選｜ほっと石川旅ねっと</a></li>
+        <li><a href="https://www.bushikaku.net/article/184750/" target="_blank">金沢の台所、近江町市場でグルメ三昧！</a></li>
+        <li><a href="https://www.kanazawa-kankoukyoukai.or.jp/sushi" target="_blank">金沢の絶品寿司を味わいつくす｜金沢旅物語</a></li>
+        <li><a href="https://www.ichibazushi.co.jp/" target="_blank">近江町市場寿し 公式サイト</a></li>
+        <li><a href="https://www.kanazawabiyori.com/special/2022/04/47572.html" target="_blank">【2026年版】金沢の回転寿司おすすめ7選｜金沢日和</a></li>
+        <li><a href="https://www.hot-ishikawa.jp/feature/detail_295.html" target="_blank">石川県民おすすめ！「石川・金沢の回転寿司店」7選｜ほっと石川旅ねっと</a></li>
+        <li><a href="https://ontrip.jal.co.jp/shinshu-hokuriku/17408043" target="_blank">金沢で回転寿司を食べ歩き。御三家や地元民おすすめ店をめぐる旅｜OnTrip JAL</a></li>
+        <li><a href="https://tabi-ne.jp/en/kaitensushi-matome_kanazawa_sushi/" target="_blank">人口に対する回転寿司の数が日本一の金沢で、地元民に愛されるお店</a></li>
+      </ul>
+      <p>写真：Wikimedia Commons（各画像はパブリックドメインまたはCCライセンス）</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  金沢旅行ガイド｜Created for a weekend trip · 2026年6月
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const spots = [
+    { cat: 'sight',   name: '金沢駅 鼓門', lat: 36.5780, lng: 136.6486, desc: '金沢の玄関口。鼓門・もてなしドームが有名なフォトスポット。' },
+    { cat: 'sight',   name: '近江町市場', lat: 36.5707, lng: 136.6570, desc: '約300年の歴史を持つ「金沢市民の台所」。約170店舗が並ぶグルメの中心エリア。' },
+    { cat: 'gourmet', name: 'いきいき亭', lat: 36.5704, lng: 136.6566, desc: '朝7時OPENの海鮮丼店。「いきいき亭丼ワールド」¥3,300。' },
+    { cat: 'gourmet', name: 'ひら井 いちば館店', lat: 36.5709, lng: 136.6573, desc: '行列必至。近江町海鮮丼（14種盛り）¥2,700。' },
+    { cat: 'gourmet', name: '近江町コロッケ', lat: 36.5706, lng: 136.6568, desc: '能登コロッケ、のどぐろコロッケなど¥250〜480。常に行列。' },
+    { cat: 'gourmet', name: 'いっぷく横丁', lat: 36.5708, lng: 136.6575, desc: '金沢おでん・浜焼き・地酒が集まるフードコート。朝9時〜。' },
+    { cat: 'gourmet', name: 'すゞめ 近江町市場店', lat: 36.5703, lng: 136.6562, desc: '出来立ての「すゞめのまる焼」、人気の「塩豆あずき」¥200〜。' },
+    { cat: 'gourmet', name: 'カレーのチャンピオン 近江町店', lat: 36.5711, lng: 136.6578, desc: '創業60年以上、金沢カレーの元祖。' },
+    { cat: 'sushi',   name: '近江町市場寿し 本店', lat: 36.5712, lng: 136.6575, desc: '朝8時OPEN。のど黒入り贅沢握り（12貫）約¥3,000。' },
+    { cat: 'sushi',   name: 'かいてん寿し 大倉', lat: 36.5709, lng: 136.6557, desc: '創業50年以上の老舗。平日限定ランチ¥900〜。' },
+    { cat: 'sushi',   name: 'もりもり寿し 金沢駅前店', lat: 36.5793, lng: 136.6498, desc: '回転寿司の元祖・行列店。「北陸五点盛り」が名物。金沢フォーラス6F。' },
+    { cat: 'sushi',   name: 'すし食いねぇ！金沢駅前店', lat: 36.5800, lng: 136.6481, desc: '2024年9月OPENの新店。クロスゲート金沢2F。コスパ良好。' },
+    { cat: 'sushi',   name: '廻る富山湾すし玉 金沢駅店', lat: 36.5775, lng: 136.6495, desc: '金沢百番街内、駅から直結。北陸三県の港から直仕入れ。' },
+    { cat: 'sushi',   name: '金沢まいもん寿司 本店', lat: 36.5905, lng: 136.6397, desc: '地元評価No.1。鮮魚は1日3〜4回直送。駅から約1.5km、バス/タクシー推奨。' },
+    { cat: 'sight',   name: '金沢城公園', lat: 36.5658, lng: 136.6594, desc: '石川門・五十間長屋が見どころ。兼六園に隣接。' },
+    { cat: 'sight',   name: '兼六園', lat: 36.5624, lng: 136.6624, desc: '日本三名園のひとつ。加賀藩主が築いた回遊式大名庭園。' },
+    { cat: 'sight',   name: 'ひがし茶屋街', lat: 36.5726, lng: 136.6667, desc: '重伝建の茶屋街。金箔ソフトクリームが人気。' }
+  ];
+
+  const colors = { gourmet: '#e8821a', sushi: '#b3303f', sight: '#2f8f4e' };
+
+  const map = L.map('overview-map').setView([36.5740, 136.6560], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  spots.forEach(s => {
+    const marker = L.circleMarker([s.lat, s.lng], {
+      radius: 9,
+      color: '#fff',
+      weight: 2,
+      fillColor: colors[s.cat],
+      fillOpacity: 0.95
+    }).addTo(map);
+    marker.bindPopup(`<b>${s.name}</b><br>${s.desc}`);
+    marker.bindTooltip(s.name, { permanent: false, direction: 'top' });
+  });
+</script>
+
+</body>
+</html>
