@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>九州旅行プラン｜福岡・別府・阿蘇 3泊4日</title>
+<style>
+  :root {
+    --accent: #1f7a5c;
+    --accent-light: #e3f2ec;
+    --accent-dark: #14513c;
+    --bg: #faf9f5;
+    --card-bg: #ffffff;
+    --text: #2b2b2b;
+    --sub: #6b6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Yu Gothic", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  header {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    color: #fff;
+    padding: 48px 20px 40px;
+    text-align: center;
+  }
+  header p.badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+  }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: 2rem;
+    letter-spacing: 0.03em;
+  }
+  header p.sub {
+    margin: 0;
+    font-size: 1rem;
+    opacity: 0.9;
+  }
+  nav {
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  nav a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 8px 14px;
+    border-radius: 20px;
+    transition: background 0.2s;
+  }
+  nav a:hover { background: var(--accent-light); }
+
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 10px 20px 60px;
+  }
+  section { margin-top: 56px; }
+  section > h2 {
+    font-size: 1.5rem;
+    border-left: 6px solid var(--accent);
+    padding-left: 12px;
+    margin-bottom: 6px;
+  }
+  section > p.lead {
+    color: var(--sub);
+    margin-top: 0;
+    margin-bottom: 24px;
+  }
+  h3.subhead {
+    font-size: 1.05rem;
+    color: var(--accent);
+    margin: 28px 0 14px;
+    border-bottom: 2px dashed var(--accent-light);
+    padding-bottom: 6px;
+  }
+
+  /* 旅程タイムライン */
+  .day-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+  .day-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .day-card .day-head {
+    background: var(--accent);
+    color: #fff;
+    padding: 12px 18px;
+    font-weight: bold;
+  }
+  .day-card .day-head span {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: normal;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .day-card .day-body { padding: 16px 18px 20px; }
+  .day-card ul { margin: 0; padding-left: 1.1em; }
+  .day-card li { margin-bottom: 6px; }
+  .tag {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    font-size: 0.72rem;
+    border-radius: 10px;
+    padding: 1px 9px;
+    margin-right: 4px;
+  }
+
+  /* テーブル */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card-bg);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    font-size: 0.92rem;
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+  }
+  th {
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    font-weight: 600;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.total td {
+    font-weight: bold;
+    background: #fbf6ea;
+  }
+  .table-wrap { overflow-x: auto; }
+
+  .note-box {
+    background: #fff8e6;
+    border: 1px solid #f0dca0;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 0.9rem;
+    margin-top: 16px;
+  }
+  .note-box strong { color: #8a6400; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    padding: 18px 20px;
+  }
+  .card h4 {
+    margin: 0 0 8px;
+    color: var(--accent-dark);
+    font-size: 1rem;
+  }
+  .card p { margin: 4px 0; font-size: 0.9rem; }
+  .card .price {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--accent);
+  }
+
+  footer {
+    text-align: center;
+    color: var(--sub);
+    font-size: 0.8rem;
+    padding: 30px 20px 40px;
+  }
+
+  a.ext-link { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="badge">2026.09.19 (土) 〜 09.22 (火) ・ 3泊4日</p>
+  <h1>九州旅行プラン</h1>
+  <p class="sub">福岡 → 別府（温泉） → 阿蘇 → 福岡｜夫婦2人旅</p>
+</header>
+
+<nav>
+  <a href="#itinerary">旅程</a>
+  <a href="#cost">費用まとめ</a>
+  <a href="#flight">航空券</a>
+  <a href="#stay">宿泊条件</a>
+  <a href="#car">レンタカー・移動</a>
+</nav>
+
+<main>
+
+  <section id="overview">
+    <h2>旅行の前提条件</h2>
+    <p class="lead">この旅程・費用は以下の条件で試算しています。</p>
+    <div class="card-grid">
+      <div class="card">
+        <h4>✈️ 移動</h4>
+        <p>東京（在住）⇔ 福岡は<strong>LCC</strong>を利用</p>
+        <p>2日目（別府）からは<strong>レンタカー</strong>で移動</p>
+      </div>
+      <div class="card">
+        <h4>👫 人数</h4>
+        <p>夫婦2人旅</p>
+        <p>車・ガソリン代・高速代は2人で割り勘</p>
+      </div>
+      <div class="card">
+        <h4>🏨 宿泊条件</h4>
+        <p>福岡：<strong>素泊まり</strong></p>
+        <p>別府・阿蘇：<strong>朝食付き</strong>（夕食は検討中・外食想定）</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="itinerary">
+    <h2>旅程</h2>
+    <p class="lead">福岡を起点に、別府温泉・阿蘇をぐるっと回る3泊4日ルート。</p>
+    <div class="day-grid">
+      <div class="day-card">
+        <div class="day-head">Day1・9/19(土)<span>東京 → 福岡</span></div>
+        <div class="day-body">
+          <ul>
+            <li><span class="tag">移動</span>LCCで福岡空港へ到着</li>
+            <li><span class="tag">観光</span>天神・中洲・大濠公園など福岡市内観光</li>
+            <li><span class="tag">夕食</span>屋台で博多グルメ</li>
+            <li><span class="tag">宿泊</span>福岡市内ホテル（素泊まり）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-head">Day2・9/20(日)<span>福岡 → 別府</span></div>
+        <div class="day-body">
+          <ul>
+            <li><span class="tag">移動</span>レンタカー借り出し、大分道で別府へ（約2時間）</li>
+            <li><span class="tag">観光</span>別府地獄めぐり</li>
+            <li><span class="tag">温泉</span>別府温泉でゆったり</li>
+            <li><span class="tag">宿泊</span>別府温泉旅館（朝食付き）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-head">Day3・9/21(月・祝)<span>別府 → 阿蘇</span></div>
+        <div class="day-body">
+          <ul>
+            <li><span class="tag">移動</span>やまなみハイウェイ経由で阿蘇へ（約2時間）</li>
+            <li><span class="tag">観光</span>阿蘇火口・草千里ヶ浜</li>
+            <li><span class="tag">グルメ</span>あか牛・馬肉料理</li>
+            <li><span class="tag">宿泊</span>阿蘇の宿（朝食付き）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-head">Day4・9/22(火)<span>阿蘇 → 福岡 → 東京</span></div>
+        <div class="day-body">
+          <ul>
+            <li><span class="tag">移動</span>九州道で福岡へ（約2時間）、レンタカー返却</li>
+            <li><span class="tag">食事</span>福岡市内で最後の食事（博多ラーメン等）</li>
+            <li><span class="tag">移動</span>福岡空港からLCCで東京へ</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cost">
+    <h2>費用まとめ（2人・条件反映版）</h2>
+    <p class="lead">LCC利用／福岡は素泊まり／別府・阿蘇は朝食付き／夕食は外食想定で試算した1人あたりの目安。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>項目</th>
+            <th>内容</th>
+            <th class="num">1人あたり</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>航空券（往復・LCC）</td>
+            <td>成田発 Peach / Jetstar など。連休期のため高め想定</td>
+            <td class="num">12,000〜25,000円</td>
+          </tr>
+          <tr>
+            <td>レンタカー（3日間）</td>
+            <td>普通車1台を2人でシェア</td>
+            <td class="num">6,000〜9,000円</td>
+          </tr>
+          <tr>
+            <td>ガソリン代</td>
+            <td>総走行距離 約350〜400km（2人で割り勘）</td>
+            <td class="num">2,500〜3,500円</td>
+          </tr>
+          <tr>
+            <td>高速代</td>
+            <td>大分道・九州横断道路など（2人で割り勘）</td>
+            <td class="num">3,500〜4,500円</td>
+          </tr>
+          <tr>
+            <td>福岡 1泊</td>
+            <td>素泊まり・2名1室</td>
+            <td class="num">4,000〜7,000円</td>
+          </tr>
+          <tr>
+            <td>別府 1泊</td>
+            <td>朝食付き・2名1室（温泉旅館）</td>
+            <td class="num">6,000〜10,000円</td>
+          </tr>
+          <tr>
+            <td>阿蘇 1泊</td>
+            <td>朝食付き・2名1室</td>
+            <td class="num">6,000〜9,000円</td>
+          </tr>
+          <tr>
+            <td>食事（昼食・夕食 計7回分）</td>
+            <td>屋台、道中食、地獄蒸し、馬肉料理、最終日の博多グルメなど</td>
+            <td class="num">17,500〜27,500円</td>
+          </tr>
+          <tr>
+            <td>温泉・観光施設代</td>
+            <td>別府地獄めぐり、阿蘇火口観光料など</td>
+            <td class="num">3,000〜5,000円</td>
+          </tr>
+          <tr>
+            <td>空港⇔市内交通</td>
+            <td>福岡空港⇔博多（地下鉄）</td>
+            <td class="num">500〜1,000円</td>
+          </tr>
+          <tr class="total">
+            <td colspan="2">合計（1人あたり）</td>
+            <td class="num">約61,000〜101,000円</td>
+          </tr>
+          <tr class="total">
+            <td colspan="2">合計（2人分）</td>
+            <td class="num">約122,000〜202,000円</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note-box">
+      <strong>ポイント：</strong>9/21(月)は敬老の日で連休にあたるため、航空券・宿泊費は通常期より高めに出ています。早めの予約で下限に近づけやすくなります。夕食を旅館の2食付きプランにする場合は、1人+3,000〜6,000円ほど上振れします。
+    </div>
+  </section>
+
+  <section id="flight">
+    <h2>航空券（LCC）</h2>
+    <p class="lead">東京⇔福岡はLCC利用。日付固定の運賃は日々変動するため、以下の航空会社の公式サイトで直接検索するのがおすすめです。</p>
+    <div class="card-grid">
+      <div class="card">
+        <h4>Peach（ピーチ）</h4>
+        <p>成田 ⇔ 福岡</p>
+        <p class="price">片道 目安 5,000〜10,000円〜</p>
+        <p><a class="ext-link" href="https://www.flypeach.com" target="_blank" rel="noopener">flypeach.com で検索 →</a></p>
+      </div>
+      <div class="card">
+        <h4>Jetstar（ジェットスター）</h4>
+        <p>成田 ⇔ 福岡</p>
+        <p class="price">片道 目安 5,500〜20,000円〜</p>
+        <p><a class="ext-link" href="https://www.jetstar.com/jp/ja/home" target="_blank" rel="noopener">jetstar.com/jp で検索 →</a></p>
+      </div>
+      <div class="card">
+        <h4>Skyscanner（スカイスキャナー）</h4>
+        <p>複数LCCの運賃を一括比較</p>
+        <p><a class="ext-link" href="https://www.skyscanner.jp/transport/flights/tyoa/fuka/" target="_blank" rel="noopener">Skyscannerで比較 →</a></p>
+      </div>
+    </div>
+    <div class="note-box">
+      <strong>注意：</strong>LCC運賃はリアルタイムの動的価格のため、この一覧の金額は目安です。9/19発・9/22着で実際に検索し、往路・復路を別々の航空会社で「バラ買い」すると安くなることもあります。連休期は席が埋まりやすいので早めの予約がおすすめです。
+    </div>
+  </section>
+
+  <section id="stay">
+    <h2>宿泊条件</h2>
+    <div class="card-grid">
+      <div class="card">
+        <h4>Day1：福岡</h4>
+        <p><strong>素泊まり</strong>・2名1室</p>
+        <p>天神 or 博多駅周辺のビジネスホテル想定</p>
+      </div>
+      <div class="card">
+        <h4>Day2：別府</h4>
+        <p><strong>朝食付き</strong>・2名1室</p>
+        <p>温泉旅館。夕食は外食で地獄蒸し工房など検討</p>
+      </div>
+      <div class="card">
+        <h4>Day3：阿蘇</h4>
+        <p><strong>朝食付き</strong>・2名1室</p>
+        <p>夕食は外食であか牛・馬肉料理など検討</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="car">
+    <h2>レンタカー・移動ルート</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>区間</th><th>ルート</th><th class="num">所要時間目安</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>福岡 → 別府</td><td>大分自動車道</td><td class="num">約2時間</td></tr>
+          <tr><td>別府 → 阿蘇</td><td>やまなみハイウェイ</td><td class="num">約2時間</td></tr>
+          <tr><td>阿蘇 → 福岡</td><td>九州自動車道</td><td class="num">約2時間</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:14px; color:var(--sub); font-size:0.9rem;">レンタカーは2日目（別府へ向かう朝）に福岡市内 or 福岡空港で借り出し、4日目に福岡で返却。総走行距離は約350〜400km想定。</p>
+  </section>
+
+</main>
+
+<footer>
+  九州旅行プラン（福岡・別府・阿蘇）｜作成日: 2026年7月
+</footer>
+
+</body>
+</html>
